@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- دریافت پیامک (برای هر دو حالت «تشخیصی» و «پیش‌فرض») -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- خواندن صندوق پیامک (برای نوشتن پیام‌های مجاز در حالت پیش‌فرض و عیب‌یابی) -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <!-- ارسال (پاسخ سریع از طریق پیامک، وقتی اپ نقش پیش‌فرض را دارد) -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.WRITE_SMS" />
+    <!-- اعلان پیامک‌های مجاز در حالت فیلتر کامل (اندروید ۱۳+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- اختیاری: گزینه «تماس مخاطبین همیشه مجاز باشد» -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.telephony.sms"
+        android:required="false" />
+
+    <application
+        android:name=".BlockerApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SmartBlocker">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- غربالگری تماس (اندروید ۱۰ به بالا؛ نقش ROLE_CALL_SCREENING) -->
+        <service
+            android:name=".calls.CallBlockerService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- حالت تشخیصی پیامک (بدون نقش اپ پیامک): پیام صندوق سیستم را می‌بیند و ثبت می‌کند -->
+        <receiver
+            android:name=".sms.SmsReceiveDetector"
+            android:exported="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- کامپوننت‌های لازم برای نقش «اپ پیامک پیش‌فرض» (فیلتر کامل پیامک) -->
+        <receiver
+            android:name=".sms.SmsDeliverReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_DELIVER" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".sms.MmsDeliverReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_WAP_PUSH">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.WAP_PUSH_DELIVER" />
+                <data android:mimeType="application/vnd.wap.mms-message" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".sms.RespondViaMessageService"
+            android:exported="true"
+            android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.RESPOND_VIA_MESSAGE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+            </intent-filter>
+        </service>
+
+        <!-- صفحه نوشتن پیامک؛ الزام واجد شرایط بودن برای نقش «اپ پیامک پیش‌فرض» -->
+        <activity
+            android:name=".sms.SmsComposeActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SENDTO" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+                <data android:scheme="mmsto" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- وضعیت ارسال داخلی (PendingIntent) -->
+        <receiver
+            android:name=".sms.SmsStatusReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

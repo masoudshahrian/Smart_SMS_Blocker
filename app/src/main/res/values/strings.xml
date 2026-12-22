@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default (English); Persian override in values-fa -->
+    <string name="app_name">Call &amp; SMS Blocker</string>
+</resources>

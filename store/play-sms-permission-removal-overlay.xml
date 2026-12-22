@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  پوشش منیفست برای ساخت «نسخه فقط بلاک تماس» برای Google Play (ریسک صفر).
+
+  کاربرد: اگر نسخه کامل (با مجوزهای پیامک) در بررسی Play رد شد یا خواستید
+  نسخه‌ای بدون هیچ مجوز پیامکی منتشر کنید، این فایل را با نام AndroidManifest.xml
+  در مسیر app/src/play/ کپی کنید و دوباره bundlePlayRelease بسازید.
+
+  اثر: merged manifest نسخه Play مجوزهای پیامک و همه کامپوننت‌های پیامک را حذف
+  می‌کند؛ کد بقیه دست‌نخورده می‌ماند و بلاک تماس کامل کار می‌کند. حالت فیلتر
+  پیامک در این واریانت رسماً غیرفعال است و برنامه از درخواست مجوزهای پیامک
+  صرف‌نظر می‌کند (صفحات UI مربوطه بدون مجوز فقط پیام راهنما نشان می‌دهند).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- حذف مجوزهای پیامک -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.SEND_SMS" tools:node="remove" />
+
+    <!-- حذف کامپوننت‌های پیامک -->
+    <receiver android:name="ir.callblocker.app.sms.SmsReceiveDetector" tools:node="remove" />
+    <receiver android:name="ir.callblocker.app.sms.SmsDeliverReceiver" tools:node="remove" />
+    <receiver android:name="ir.callblocker.app.sms.MmsDeliverReceiver" tools:node="remove" />
+    <receiver android:name="ir.callblocker.app.sms.SmsStatusReceiver" tools:node="remove" />
+    <service android:name="ir.callblocker.app.sms.RespondViaMessageService" tools:node="remove" />
+    <activity android:name="ir.callblocker.app.sms.SmsComposeActivity" tools:node="remove" />
+</manifest>

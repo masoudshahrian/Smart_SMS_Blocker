@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# محلی — مسیر SDK هر ماشین متفاوت است؛ کامیت نکنید
+local.properties
+
+# خروجی‌های بومی
+.externalNativeBuild/
+.cxx/
+captures/
+
+# OS
+.DS_Store
+
+# APK/AABهای ساخته‌شده در releases/ — برای مخزن سبک‌تر کامیت نمی‌شوند.
+# اگر می‌خواهید فایل‌های نصبی هم داخل گیت باشند، خط زیر را حذف کنید.
+/releases/
